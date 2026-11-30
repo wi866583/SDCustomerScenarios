@@ -89,6 +89,8 @@
   /* Debrief */
   .debrief-top { background: #000; color: #fff; border-radius: 10px; padding: 22px; display: flex; gap: 22px; align-items: center; flex-wrap: wrap; border-bottom: 6px solid #FFC904; }
   .scorecircle { width: 120px; height: 120px; border-radius: 50%; border: 8px solid #FFC904; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; }
+  /* A11Y-001: score circle follows the heading in DOM/reading order; order:-1 keeps it visually first. */
+  .scorecircle { order: -1; }
   .scorecircle b { font-size: 2rem; color: #FFC904; }
   .scorecircle small { font-size: .78rem; color: #ccc; }
   .debrief-top h2 { color: #FFC904; }
@@ -208,14 +210,14 @@
   <!-- DEBRIEF SCREEN -->
   <section class="screen" id="scr-debrief" aria-labelledby="db-h" hidden>
     <div class="debrief-top">
-      <div class="scorecircle">
-        <b id="dbPct">0%</b>
-        <small id="dbPts">0 / 0 pts</small>
-      </div>
       <div class="debrief-text">
         <h2 class="screen-heading" id="db-h" tabindex="-1">Debrief</h2>
         <p id="dbRating"></p>
         <p id="dbOutcome"></p>
+      </div>
+      <div class="scorecircle">
+        <b id="dbPct">0%</b>
+        <small id="dbPts">0 / 0 pts</small>
       </div>
     </div>
 
@@ -282,10 +284,10 @@
           { t: 'Thanks for calling the Service Desk. I\'m sorry you\'re locked out right before class. Let\'s get you back in. Can I start with your name and the best number to reach you if we get disconnected?', s: 3, skill: 'Empathy',
             r: ['Thank you. It\'s Lena Ortiz. I got a new phone this weekend, and the sign-in keeps sending approvals to my old one. I already traded it in.'],
             why: 'Warm greeting, acknowledges the time pressure, and collects a callback number. The customer immediately feels heard and gives you the key detail on her own.' },
-          { t: 'Service Desk. What\'s the problem?', s: 0, skill: 'Empathy',
+          { t: 'Thanks for calling the Service Desk. I need to understand what is happening before we begin. Please give me your name, callback number, and a complete description of the problem you are having today.', s: 0, skill: 'Empathy',
             r: ['...Okay. I can\'t log in. I got a new phone and the approvals go to my old one. Which I don\'t have anymore.'],
             why: 'Curt and transactional. It gets information but signals that the customer is an interruption. Her tone cools right away.' },
-          { t: 'Hi! Have you tried restarting your computer?', s: 0, skill: 'Clarity',
+          { t: 'Thanks for calling the Service Desk. Before we discuss the details, please restart your computer and check the sign-in again. Then give me your name and tell me whether the restart corrected the problem.', s: 0, skill: 'Clarity',
             r: ['It\'s not my computer. I got a new phone and the sign-in approvals keep going to my old one. Did you hear me say I have class soon?'],
             why: 'Jumping to a scripted fix before listening makes the customer repeat herself and feel dismissed, especially when she is under time pressure.' }
         ]},
@@ -293,10 +295,10 @@
           { t: 'That explains it. Before I make any changes to your sign-in methods, I need to verify your identity using our standard steps. It only takes a minute and protects your account.', s: 3, skill: 'Security',
             r: ['Okay, that makes sense. Go ahead.', '(Identity verified.)', 'Alright, what now?'],
             why: 'Follows verification policy and explains why in one sentence. Customers accept security steps when they understand that the steps protect them.' },
-          { t: 'No problem. Since you\'re in a hurry, I\'ll just reset your MFA right now.', s: 0, skill: 'Security',
+          { t: 'Since you are in a hurry, I can reset your sign-in methods immediately without completing the standard identity-verification steps. That will save time and allow us to begin configuring your new phone right away.', s: 0, skill: 'Security',
             r: ['Oh great, thank you! That\'s fast.', '(She\'s happy for now, but you just changed sign-in methods on an account you didn\'t verify.)'],
             why: 'Skipping identity verification is a serious security risk. This is exactly how social-engineering attacks succeed. Urgency never overrides verification.' },
-          { t: 'Can you tell me your password so I can test the sign-in on my end?', s: 0, skill: 'Security',
+          { t: 'Before changing your sign-in methods, tell me your current password so I can test the account from my computer. Once I confirm the password works, I can reset the old phone and add the new one.', s: 0, skill: 'Security',
             r: ['Wait. Aren\'t we always told never to give out our password? Now I\'m not sure who I\'m talking to.'],
             why: 'Technicians should never ask for a password. It breaks policy and damages the customer\'s trust in the Service Desk.' }
         ]},
@@ -304,10 +306,10 @@
           { t: 'Here\'s the plan: I\'ll remove the old phone from your account, then walk you through adding the new one. It usually takes about five minutes, so you should be set before class.', s: 3, skill: 'Expectations',
             r: ['Five minutes, okay. I can breathe now. Let\'s do it.'],
             why: 'Gives a clear plan and a realistic time estimate, and uses "usually" instead of a guarantee. Her anxiety drops because she knows what\'s coming.' },
-          { t: 'This should be fine. It always works, no problem at all.', s: 1, skill: 'Expectations',
+          { t: 'This should be straightforward, and the same process always works without any problems. I will update the phone on your account, and you will definitely be signed in again with plenty of time before class.', s: 1, skill: 'Expectations',
             r: ['Okay... if you say so.'],
             why: 'Reassuring, but it uses absolutes ("always," "no problem") and gives no plan. If anything goes wrong, trust drops quickly. Reframe without absolutes.' },
-          { t: 'Honestly, these MFA issues can be tricky. This might take a while.', s: 0, skill: 'Expectations',
+          { t: 'These sign-in problems can be complicated, especially when an old phone is no longer available. I cannot estimate how long this will take, so you may need to wait while I investigate several possible solutions.', s: 0, skill: 'Expectations',
             r: ['A while? I don\'t HAVE a while. Should I just cancel my class?'],
             why: 'Vague and negative. It raises anxiety without giving a plan or a timeline. Lead with what you CAN do.' }
         ]},
@@ -315,10 +317,10 @@
           { t: 'On your new phone, open the authenticator app. If you don\'t have it yet, I\'ll help you download it. Then tell me what you see on the screen and we\'ll go one step at a time.', s: 3, skill: 'Clarity',
             r: ['Okay, it\'s open. There\'s a plus sign at the top.', '(A few steps later...)', 'It says the account was added!'],
             why: 'Plain language, one step at a time, and checks what she sees. This guided approach prevents mistakes and builds the customer\'s confidence.' },
-          { t: 'Just re-enroll via the MFA portal, register the new device token, and approve the push to complete binding.', s: 0, skill: 'Clarity',
+          { t: 'Open the MFA portal, begin device re-enrollment, register the authenticator token for your new phone, and approve the push notification to complete device binding. Let me know after the new credential appears in your account.', s: 0, skill: 'Clarity',
             r: ['I\'m sorry, I don\'t know what any of that means. Device token? Binding?'],
             why: 'Jargon-heavy. Correct for a technician, but confusing for the customer, and it slows the call down.' },
-          { t: 'There\'s a knowledge article on this. I\'ll send you the link and you can follow it.', s: 1, skill: 'Ownership',
+          { t: 'There is a knowledge article that explains how to replace an old authentication device. I will send you the link now, and you can follow the written steps independently to configure the authenticator app on your new phone.', s: 1, skill: 'Ownership',
             r: ['I have fifteen minutes and I\'m locked out. How would I even open a link right now?'],
             why: 'Knowledge articles are great as follow-up, but not as a substitute for live help, especially when the customer can\'t sign in.' }
         ]},
@@ -326,10 +328,10 @@
           { t: 'You\'re all set. Can you sign in once more to confirm it works? I\'ll document everything in your ticket and send you the knowledge article for later. Anything else I can help with before your class?', s: 3, skill: 'Documentation',
             r: ['It worked! No, that\'s everything. Thank you so much, you saved my morning.'],
             why: 'Confirms the fix with the customer, documents the ticket, offers a resource for the future, and invites any final needs. This is a complete, professional close.' },
-          { t: 'Okay, looks like you\'re good. Bye!', s: 1, skill: 'Documentation',
+          { t: 'The authenticator appears to be configured, so I am going to close this call now. If you have another problem later, you can contact the Service Desk again and explain what happened to the next technician.', s: 1, skill: 'Documentation',
             r: ['Oh, okay. Bye.'],
             why: 'The issue may be fixed, but there\'s no confirmation, no documentation mention, and no check for other needs. It leaves the customer uncertain.' },
-          { t: 'If it breaks again, just call back.', s: 0, skill: 'Ownership',
+          { t: 'The new phone appears to be working, but the sign-in could stop working again. If that happens, call the Service Desk and start a new support request so another technician can investigate the problem.', s: 0, skill: 'Ownership',
             r: ['...Is it likely to break again? Should I be worried?'],
             why: 'Suggests the fix may not hold and puts the burden back on the customer. Close with confirmation and confidence instead.' }
         ]}
@@ -350,10 +352,10 @@
           { t: 'Hi Marcus, thanks for reaching out. Getting disconnected with a deadline tonight is really stressful. I\'m going to help you work through this. Where on campus are you right now?', s: 3, skill: 'Empathy',
             r: ['library, 3rd floor. by the windows'],
             why: 'Names the frustration without being defensive, commits to help, and asks a focused first question. His short reply shows he\'s willing to engage.' },
-          { t: 'Hello, please describe your issue in detail.', s: 1, skill: 'Empathy',
+          { t: 'Hello, and thank you for contacting the Service Desk. Please describe the wireless problem in detail, including what happens when the connection drops, how often it occurs, and any troubleshooting you have already tried today.', s: 1, skill: 'Empathy',
             r: ['i literally just did. wifi. keeps. dropping.'],
             why: 'Polite but robotic, and it ignores what he already said. Customers in chat notice when they\'re not being read.' },
-          { t: 'Wi-Fi is usually fine on campus. It\'s probably your laptop.', s: 0, skill: 'Empathy',
+          { t: 'Campus wireless service is generally reliable, so the problem is most likely on your laptop. Tell me what type of computer you have, and I will focus on settings or hardware that could be causing it.', s: 0, skill: 'Empathy',
             r: ['wow ok. my laptop works fine at home. this is ridiculous'],
             why: 'Blames the customer before gathering any facts. It escalates frustration and may be wrong.' }
         ]},
@@ -361,10 +363,10 @@
           { t: 'Thanks. A few quick questions so you don\'t have to repeat yourself later: Which network are you connecting to, what device are you using, and are people around you having the same problem?', s: 3, skill: 'Clarity',
             r: ['the main campus one, macbook. and yeah actually the person next to me said his keeps cutting out too'],
             why: 'Asks targeted questions up front and explains why. This reduces back-and-forth and uncovers a key clue: other people are affected too.' },
-          { t: 'Okay. Forget the network, restart your laptop, and try again.', s: 1, skill: 'Clarity',
+          { t: 'Before we collect more information, disconnect from the wireless network, restart your laptop, reconnect, and test it again. A restart often clears temporary connection problems and may resolve this without additional troubleshooting.', s: 1, skill: 'Clarity',
             r: ['did that last time. it worked for like 10 minutes then dropped again'],
             why: 'A reasonable basic step, but without gathering details first you miss that this may be a wider issue.' },
-          { t: 'What is your MAC address and what does your DHCP lease show?', s: 0, skill: 'Clarity',
+          { t: 'To diagnose the connection, send me your wireless adapter\'s MAC address, the current DHCP lease information, the assigned IP address, and the gateway details. Those values will help me determine whether network configuration is causing the drops.', s: 0, skill: 'Clarity',
             r: ['i have no idea what that is'],
             why: 'Technical jargon the customer can\'t answer. Start with plain-language questions he can actually respond to.' }
         ]},
@@ -372,10 +374,10 @@
           { t: 'You\'re right, having to reach out three times is frustrating, and I\'m sorry. I can see your earlier contacts, so you won\'t need to start over. Since others nearby are affected, this looks like a problem in that area, not your laptop.', s: 3, skill: 'Empathy',
             r: ['ok... thanks for actually looking. so what happens now?'],
             why: 'Validates his experience, apologizes without blaming coworkers, uses the ticket history, and shifts the focus to the likely cause. The tension drops noticeably.' },
-          { t: 'Please calm down. I\'m trying to help you.', s: 0, skill: 'Empathy',
+          { t: 'Please calm down so I can help you with the wireless connection. I was not involved in your earlier contacts, and continuing to focus on what happened before will make it harder to troubleshoot this problem now.', s: 0, skill: 'Empathy',
             r: ['i AM calm. i\'m just tired of this. can i talk to someone else'],
             why: '"Calm down" almost always makes things worse. It dismisses the emotion instead of acknowledging it.' },
-          { t: 'Well, I wasn\'t the one who helped you before, so I don\'t know what they did.', s: 0, skill: 'Ownership',
+          { t: 'I understand you contacted support before, but I was not the technician who handled those conversations. You will need to explain the issue and the previous troubleshooting again so I can decide what to do next today.', s: 0, skill: 'Ownership',
             r: ['so i\'m just starting over again? great.'],
             why: 'Deflects responsibility. The customer sees one Service Desk, not individual technicians. Own the issue as a team.' }
         ]},
@@ -383,10 +385,10 @@
           { t: 'I\'m sending this to our network team with the location and the details you gave me, so they don\'t have to ask you again. Your ticket number is in your email. In the meantime, a different floor or study area may give you a more stable connection for tonight.', s: 3, skill: 'Ownership',
             r: ['ok that actually helps. i\'ll move downstairs and try'],
             why: 'Explains the escalation, passes along the full details, gives a ticket reference, and offers a practical workaround for tonight\'s deadline.' },
-          { t: 'I\'ll pass it along to someone.', s: 1, skill: 'Expectations',
+          { t: 'I will pass the wireless problem to another support group for review. Someone from that team should look at it when available, and they may contact you later if they need more information about the repeated connection drops in that specific campus area tonight.', s: 1, skill: 'Expectations',
             r: ['pass it along to who? when will i hear anything?'],
             why: 'Too vague. Without saying who, what, and what happens next, the customer has no reason to believe this time will be different.' },
-          { t: 'Wireless isn\'t something we handle. You\'ll need to contact networking yourself.', s: 0, skill: 'Ownership',
+          { t: 'The Service Desk does not handle wireless infrastructure problems, so you will need to find and contact the networking team yourself. Explain the location and connection drops to them, and ask what immediate assistance they can provide for your assignment deadline and current location tonight.', s: 0, skill: 'Ownership',
             r: ['how am i supposed to know who that is?? this is why nobody gets help'],
             why: 'Sends the customer away to find another team. The Service Desk should route the issue for him. That\'s the point of a single point of contact.' }
         ]},
@@ -394,10 +396,10 @@
           { t: 'Before you go, can you confirm the connection is steadier where you are now? I\'ve noted everything in your ticket, and you\'ll get updates as the network team works on it. Good luck on your assignment tonight!', s: 3, skill: 'Documentation',
             r: ['yeah it\'s holding now. thanks, seriously. this was way better than last time'],
             why: 'Confirms the workaround, documents the ticket, sets expectations for updates, and ends on a personal, human note.' },
-          { t: 'Okay, closing this chat now.', s: 0, skill: 'Documentation',
+          { t: 'I have recorded that the wireless connection was dropping in the library, so I am closing this chat now. You can contact the Service Desk again if the connection becomes unstable or you need additional assistance with the wireless connection or your assignment tonight.', s: 0, skill: 'Documentation',
             r: ['wait is my ticket closed too or'],
             why: 'An abrupt close creates confusion about the ticket\'s status and undoes the goodwill you built.' },
-          { t: 'Anything else? No? Great, have a good one.', s: 1, skill: 'Expectations',
+          { t: 'Is there anything else you need help with today? If not, I will close the chat so you can return to your assignment. I hope the connection continues working, and I hope you can complete and submit your assignment without any further interruptions tonight.', s: 1, skill: 'Expectations',
             r: ['i guess. thanks'],
             why: 'Friendly, but it doesn\'t confirm the workaround or explain what happens next with the escalated ticket.' }
         ]}
@@ -418,10 +420,10 @@
           { t: 'Thanks for calling, Priya. A black screen on a deadline day is the last thing you need. I\'ll help you get moving. First, can you tell me what you see when you press the power button?', s: 3, skill: 'Empathy',
             r: ['The lights come on and the fan spins, but the screen stays black. No logo, nothing.'],
             why: 'Acknowledges the business impact and moves straight into a useful diagnostic question. Calm, focused, and in control.' },
-          { t: 'Okay, so what do you want me to do?', s: 0, skill: 'Ownership',
+          { t: 'Thank you for calling the Service Desk. Since the laptop has a black screen, tell me what you want me to do about the problem and whether you think someone should come to your office today.', s: 0, skill: 'Ownership',
             r: ['I want you to fix it! Isn\'t that your job?'],
             why: 'Puts the burden on the customer to direct the fix. The technician should lead the conversation.' },
-          { t: 'Updates break things all the time, unfortunately.', s: 1, skill: 'Expectations',
+          { t: 'Software updates cause computer problems fairly often, unfortunately, and a black screen can have several possible causes. I cannot tell you yet whether this will be a quick fix or whether the laptop will need repair.', s: 1, skill: 'Expectations',
             r: ['That\'s not very reassuring. Can it be fixed or not?'],
             why: 'Honest but unhelpful. It undermines confidence in IT without moving toward a solution.' }
         ]},
@@ -429,10 +431,10 @@
           { t: 'I can\'t promise an exact arrival time, but here\'s what I can do right now: I\'ll mark this as urgent with your 3 PM deadline, request on-site support, and help you work from another device in the meantime so you\'re not stuck.', s: 3, skill: 'Expectations',
             r: ['Okay. I can use my coworker\'s computer for now. That would at least let me keep working.'],
             why: 'Honest about limits without saying "no," and leads with what CAN be done. Offering a workaround protects her deadline.' },
-          { t: 'Sure, someone will be there in ten minutes.', s: 0, skill: 'Expectations',
+          { t: 'I understand that you cannot wait, so I will send a technician to your office. Someone will definitely arrive within ten minutes, fix the black screen, and have your laptop working before your 3 PM deadline today, without requiring you to use another computer.', s: 0, skill: 'Expectations',
             r: ['Perfect, thank you! I\'ll wait right here.', '(You don\'t control technician scheduling. If no one arrives in 10 minutes, trust is gone.)'],
             why: 'Overpromising feels good in the moment but sets the team up to fail. Only commit to what you control.' },
-          { t: 'No way. The techs are booked for days.', s: 0, skill: 'Expectations',
+          { t: 'I cannot send anyone because the on-site technicians are completely booked for several days. You will need to wait until someone becomes available, and I do not have another option that can help you continue working or meet today\'s important 3 PM deadline.', s: 0, skill: 'Expectations',
             r: ['Days?! I have a deadline TODAY. This is unacceptable.'],
             why: 'A flat "no," possibly inaccurate, and no alternatives. Never close a door without offering another path.' }
         ]},
@@ -440,10 +442,10 @@
           { t: 'Thank you for telling me. That was the right thing to do. That email was likely a phishing attempt, so let\'s secure your account now. I\'ll help you reset your password and report this to our security team.', s: 3, skill: 'Security',
             r: ['Oh no. Okay, yes, let\'s do that right now. I\'m glad I mentioned it.'],
             why: 'Thanks her for reporting, takes immediate action, and avoids blame. Customers who feel safe reporting mistakes report them faster.' },
-          { t: 'Why would you do that? IT never asks for your password.', s: 1, skill: 'Empathy',
+          { t: 'Why would you enter your password after receiving an unexpected email? IT never asks customers to confirm passwords that way. You should have recognized that request as suspicious and reported the message before entering any account information.', s: 1, skill: 'Empathy',
             r: ['I... I know. It looked real. I feel really embarrassed now.'],
             why: 'The information is correct, but the blaming tone makes her feel ashamed, which discourages future reporting. Lead with action, not judgment.' },
-          { t: 'Oh, that\'s probably nothing. Let\'s focus on the laptop.', s: 0, skill: 'Security',
+          { t: 'That email is probably unrelated and does not require immediate action. Let us continue troubleshooting the black screen first, and we can discuss the password request later if the laptop starts working before your deadline.', s: 0, skill: 'Security',
             r: ['Okay, if you\'re sure.', '(Her account may be compromised, and no one is acting on it.)'],
             why: 'A possible credential compromise is a security incident. Dismissing it puts her account and university data at risk.' }
         ]},
@@ -451,10 +453,10 @@
           { t: 'Your password is reset. I\'m adding everything to the ticket: the black screen after the update, your 3 PM deadline, the on-site request, and the phishing report. That way, whoever picks it up has the full picture.', s: 3, skill: 'Documentation',
             r: ['That\'s great. I don\'t want to explain all this again to someone else.'],
             why: 'Clear, complete ticket notes help the next technician and keep the customer from repeating herself. This is good documentation.' },
-          { t: 'I\'ll just put "laptop broken" in the ticket.', s: 0, skill: 'Documentation',
+          { t: 'I will create a short ticket that says the laptop is broken and needs on-site support. The technician can ask you about the update, deadline, black screen, and suspicious email after arriving at your office.', s: 0, skill: 'Documentation',
             r: ['Will the person who comes out know about the update and the deadline?'],
             why: 'Vague notes force the next technician to start over and frustrate the customer. Document symptoms, impact, and actions taken.' },
-          { t: 'I\'ll remember the details and tell the tech myself.', s: 1, skill: 'Documentation',
+          { t: 'I will remember the update, deadline, black screen, and phishing report, then explain everything directly to the on-site technician. That will keep the ticket brief while still giving the technician the necessary information later.', s: 1, skill: 'Documentation',
             r: ['Okay... but what if you\'re not here when they come?'],
             why: 'Well-intended, but information that lives only in someone\'s memory gets lost. The ticket is the source of truth.' }
         ]},
@@ -462,10 +464,10 @@
           { t: 'To recap: you\'re working from your coworker\'s computer, your password is secure, the security team has the phishing report, and on-site support is requested and marked urgent. You\'ll get ticket updates by email. Anything else I can do?', s: 3, skill: 'Clarity',
             r: ['No, that covers it. Thank you for staying calm with me. This went much better than I expected.'],
             why: 'A clear recap confirms shared understanding and next steps. She leaves the call knowing exactly where things stand.' },
-          { t: 'Alright, someone will be in touch eventually.', s: 0, skill: 'Expectations',
+          { t: 'The password has been changed and the requests have been submitted, so someone will contact you eventually. I cannot say which team will respond, when you will receive an update, or what you should do while waiting.', s: 0, skill: 'Expectations',
             r: ['"Eventually"? Okay...'],
             why: 'A vague timeline undoes the trust built during the call. Tell the customer how updates will reach them.' },
-          { t: 'Okay, you\'re all set. Thanks for calling!', s: 1, skill: 'Clarity',
+          { t: 'Your password has been changed, the security report has been submitted, and the on-site request is in the system. Everything should be handled from here, so you are all set. Thank you for calling the Service Desk today!', s: 1, skill: 'Clarity',
             r: ['Thanks. I think I know what\'s next.'],
             why: 'Polite, but without a recap there\'s room for misunderstanding with this many moving parts.' }
         ]}
